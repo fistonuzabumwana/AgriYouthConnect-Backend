@@ -1,0 +1,28 @@
+{
+  "name": "agriyouthconnect-backend",
+  "version": "1.0.0",
+  "description": "Unified REST Gateway & Telecom USSD Engine for AgriYouthConnectAI",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js",
+    "test:integration": "jest tests/integration --runInBand --detectOpenHandles --forceExit"
+  },
+  "dependencies": {
+    "axios": "^1.18.1",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.11.5"
+  },
+  "devDependencies": {
+    "jest": "^30.4.2",
+    "nodemon": "^3.1.0",
+    "supertest": "^7.2.2"
+  },
+  "author": "",
+  "license": "ISC"
+}
