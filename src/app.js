@@ -38,9 +38,11 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong inside the server gateway.' });
 });
 
-// 5. Boot Express Server Listening loop
-app.listen(PORT, () => {
-  console.log(`[AgriYouthConnectAI Server] Gateway online and listening on port ${PORT}`);
-});
+// 5. Boot Express Server Listening loop (only when not in test mode)
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, () => {
+    console.log(`[AgriYouthConnectAI Server] Gateway online and listening on port ${PORT}`);
+  });
+}
 
 module.exports = app;
