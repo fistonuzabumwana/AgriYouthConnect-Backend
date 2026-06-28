@@ -10,6 +10,8 @@ const authRouter = require('./routes/auth.routes');
 const marketRouter = require('./routes/market.routes');
 const ussdRouter = require('./routes/ussd.routes');
 const advisoryRouter = require('./routes/advisory.routes');
+const adminRouter = require('./routes/admin.routes');
+const expertRouter = require('./routes/expert.routes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -31,6 +33,8 @@ app.use('/api/v1/users', authRouter);
 app.use('/api/v1/market', marketRouter);
 app.use('/api/v1/ussd', ussdRouter);
 app.use('/api/v1/advisory', advisoryRouter);
+app.use('/api/v1/admin', adminRouter);
+app.use('/api/v1/expert', expertRouter);
 
 // 4. Global Error Handling Middleware
 app.use((err, req, res, next) => {

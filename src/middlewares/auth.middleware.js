@@ -18,10 +18,31 @@ function authenticateToken(req, res, next) {
       return res.status(403).json({ error: 'Invalid or expired access token.' });
     }
     
-    // Store decoded user info in request context
+    // Store decoded user info (including id, phone_number, and role) in request context
     req.user = decoded;
     next();
   });
 }
 
-module.exports = authenticateToken;
+/**
+ * Role-Based Access Control (RBAC) middleware verifying that the logged-in user
+ * possesses one of the allowed privileges.
+ */
+function requireRole(...allowedRoles) {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Authentication required.' });
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({ error: 'Access denied. Insufficient privileges.' });
+    }
+
+    next();
+  };
+}
+
+module.exports = {
+  authenticateToken,
+  requireRole,
+};
