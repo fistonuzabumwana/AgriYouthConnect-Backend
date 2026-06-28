@@ -5,19 +5,46 @@ const db = require('../config/database');
  */
 async function initializeDatabase() {
   try {
-    // 1. Create Users table mapping uuid keys
+    // 1. Create Users table mapping uuid keys with role capabilities
     await db.query(`
       CREATE TABLE IF NOT EXISTS users (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         phone_number VARCHAR(50) UNIQUE NOT NULL,
         full_name VARCHAR(150) NOT NULL,
-        language_preference VARCHAR(10) DEFAULT 'en',
-        location_district VARCHAR(100) NOT NULL,
-        location_sector VARCHAR(100) NOT NULL,
-        crop_interests VARCHAR(50)[] NOT NULL,
-        hashed_password VARCHAR(255) NOT NULL
+        language_preference VARCHAR(10) DEFAULT 'en' CHECK (language_preference IN ('en', 'rw')),
+        role VARCHAR(20) NOT NULL DEFAULT 'FARMER' CHECK (role IN ('FARMER', 'EXPERT', 'ADMIN')),
+        hashed_password VARCHAR(255) NOT NULL,
+        location_district VARCHAR(100),
+        location_sector VARCHAR(100),
+        crop_interests VARCHAR(50)[],
+        farm_size_hectares NUMERIC(10, 2),
+        expert_specialization VARCHAR(150),
+        verified_status BOOLEAN DEFAULT FALSE
       );
     `);
+
+    // Safely apply alterations for existing installations (drop NOT NULL restrictions)
+    await db.query(`
+      ALTER TABLE users ALTER COLUMN location_district DROP NOT NULL;
+      ALTER TABLE users ALTER COLUMN location_sector DROP NOT NULL;
+      ALTER TABLE users ALTER COLUMN crop_interests DROP NOT NULL;
+    `);
+
+    // Safely add any missing columns for backward compatibility
+    const columnsToAdd = [
+      "ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'FARMER' CHECK (role IN ('FARMER', 'EXPERT', 'ADMIN'))",
+      "ALTER TABLE users ADD COLUMN IF NOT EXISTS farm_size_hectares NUMERIC(10, 2)",
+      "ALTER TABLE users ADD COLUMN IF NOT EXISTS expert_specialization VARCHAR(150)",
+      "ALTER TABLE users ADD COLUMN IF NOT EXISTS verified_status BOOLEAN DEFAULT FALSE"
+    ];
+
+    for (const query of columnsToAdd) {
+      try {
+        await db.query(query);
+      } catch (_) {
+        // Suppress errors for columns or constraints that already exist
+      }
+    }
 
     // 2. Create MarketPrices table
     await db.query(`
